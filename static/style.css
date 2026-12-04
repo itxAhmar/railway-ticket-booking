@@ -1,0 +1,1247 @@
+/* ============================================================
+   Pakistan Railways — "Navy Blue + Gold" theme
+   The palette IS the brand: the entire UI is built from one
+   5-colour palette, shown as a swatch strip in the footer.
+   Near-black navy base, electric-blue depth and glow, GOLD as
+   the primary accent (pills, selection bar, CTAs, outlined
+   hero typography). No other colours anywhere in this file.
+   ============================================================ */
+
+:root {
+    /* THE palette — only these five colours are design tokens */
+    --c1: #050510;   /* near-black navy base */
+    --c2: #0a0a2e;   /* deep navy */
+    --c3: #1e40af;   /* electric blue (depth / glow) */
+    --c4: #f5a623;   /* gold (primary accent) */
+    --c5: #e8ecff;   /* ice-white text */
+
+    /* Roles built ONLY from the five tokens (alpha tints) */
+    --bg: var(--c1);
+    --bg-2: var(--c2);
+    --panel: var(--c2);       /* deep navy panel */
+    --panel-2: var(--c1);      /* near-black panel */
+    --panel-line: rgba(245, 166, 35, 0.32);
+    --panel-line-soft: rgba(245, 166, 35, 0.16);
+    --panel-line-blue: rgba(30, 64, 175, 0.55);
+    --ink: var(--c5);
+    --ink-dim: rgba(232, 236, 255, 0.62);
+    --ink-faint: rgba(232, 236, 255, 0.38);
+    --blue: var(--c3);
+    --blue-tint: rgba(30, 64, 175, 0.28);
+    --blue-glow: rgba(30, 64, 175, 0.55);
+    --blue-soft: rgba(30, 64, 175, 0.14);
+    --gold: var(--c4);
+    --gold-tint: rgba(245, 166, 35, 0.14);
+    --gold-soft: rgba(245, 166, 35, 0.08);
+    --gold-glow: rgba(245, 166, 35, 0.45);
+    --gold-line: rgba(245, 166, 35, 0.55);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font);
+    color: var(--ink);
+    background-color: var(--bg);
+    /* Static electric-blue glow washing down from the top —
+       a halo, not a drifting blob */
+    background-image:
+        radial-gradient(900px 480px at 50% -8%, rgba(30, 64, 175, 0.35), transparent 65%),
+        radial-gradient(600px 300px at 88% 0%, rgba(245, 166, 35, 0.10), transparent 60%),
+        linear-gradient(180deg, var(--c2) 0%, var(--c1) 45%, var(--c1) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 0 1rem 2.5rem;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--gold); color: var(--c1); }
+
+/* ---------- Rail / sleeper-tie background layer ----------
+   Two parallel rails repeat down the page, crossed by short
+   sleeper ties — faint electric blue on near-black. Static. */
+.track-bg {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        repeating-linear-gradient(180deg,
+            transparent 0 296px,
+            rgba(30, 64, 175, 0.16) 296px 298px,
+            transparent 298px 306px,
+            rgba(30, 64, 175, 0.16) 306px 308px,
+            transparent 308px 620px),
+        repeating-linear-gradient(90deg,
+            transparent 0 54px,
+            rgba(30, 64, 175, 0.07) 54px 58px,
+            transparent 58px 116px);
+    background-size: 100% 620px, 100% 620px;
+}
+
+.page { position: relative; z-index: 1; }
+
+.container {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+/* ---------- Panels: solid near-black, gold edge ---------- */
+.glass {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.glass-hover { transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
+.glass-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6), 0 0 24px rgba(245, 166, 35, 0.18);
+}
+
+/* ---------- Hero / top bar: deep navy + glowing ring ---------- */
+.header {
+    position: relative;
+    overflow: hidden;
+    background: var(--c2);
+    border: 1px solid var(--panel-line);
+    border-bottom: 3px solid var(--gold);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 1.6rem 1.25rem 1.2rem;
+    margin: 1.5rem 0 1.5rem;
+    text-align: center;
+}
+
+/* Glowing electric-blue ring behind the logo, gold inner arc */
+.header::before {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    right: -110px;
+    top: -190px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    box-shadow:
+        0 0 42px rgba(30, 64, 175, 0.55),
+        inset 0 0 42px rgba(30, 64, 175, 0.35),
+        0 0 90px rgba(30, 64, 175, 0.35);
+    opacity: 0.85;
+    pointer-events: none;
+}
+.header::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    left: -90px;
+    bottom: -150px;
+    border-radius: 50%;
+    border: 2px solid rgba(245, 166, 35, 0.55);
+    box-shadow: 0 0 36px rgba(245, 166, 35, 0.30), inset 0 0 30px rgba(245, 166, 35, 0.22);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.logo {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.train-icon {
+    font-size: 1.9rem;
+    color: var(--c1);
+    background: var(--gold);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    width: 3.4rem;
+    height: 3.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 22px var(--gold-glow);
+}
+
+.logo h1 {
+    font-size: 2.4rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--c5);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.logo h1 .logo-accent { color: var(--gold); }
+
+.tagline {
+    position: relative;
+    z-index: 1;
+    color: var(--ink-dim);
+    font-size: 0.85rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+/* ============================================================
+   VIRTUAL FITTING ROOM
+   Central hero stage with the giant outlined RAILWAY word
+   behind it, category pills on top, floating glass class
+   cards around the stage, and a gold bottom selection bar.
+   ============================================================ */
+.fitting-room {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--c2) 0%, var(--c1) 100%);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.4rem 1.25rem 1.6rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Giant outlined background typography — transparent fill,
+   thin gold stroke, low opacity, sitting behind the stage */
+.giant-word {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(4.5rem, 17vw, 11rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(245, 166, 35, 0.30);
+    text-stroke: 2px rgba(245, 166, 35, 0.30);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+/* ---------- Category pills ---------- */
+.pills {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+}
+
+.pill {
+    font-family: var(--font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-dim);
+    background: var(--gold-soft);
+    border: 1px solid var(--panel-line-soft);
+    border-radius: 999px;
+    padding: 0.55rem 1.15rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pill i { color: var(--gold); font-size: 0.85rem; }
+
+.pill:hover {
+    color: var(--ink);
+    border-color: var(--gold-line);
+    transform: translateY(-1px);
+}
+
+.pill.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--c1);
+    box-shadow: 0 0 22px var(--gold-glow), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.pill.active i { color: var(--c1); }
+
+/* ---------- Central stage ---------- */
+.stage {
+    position: relative;
+    z-index: 1;
+    min-height: 480px; /* tall enough for two stacked cards on the right */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stage-visual {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+    max-width: 420px;
+}
+
+/* Glowing gold ring behind the train */
+.stage-ring {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid var(--gold-line);
+    box-shadow:
+        0 0 44px rgba(245, 166, 35, 0.35),
+        inset 0 0 44px rgba(245, 166, 35, 0.18),
+        0 0 80px rgba(30, 64, 175, 0.35);
+    pointer-events: none;
+    animation: ringPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+    0%, 100% { box-shadow: 0 0 44px rgba(245, 166, 35, 0.35), inset 0 0 44px rgba(245, 166, 35, 0.18), 0 0 80px rgba(30, 64, 175, 0.35); }
+    50%      { box-shadow: 0 0 64px rgba(245, 166, 35, 0.55), inset 0 0 56px rgba(245, 166, 35, 0.28), 0 0 100px rgba(30, 64, 175, 0.45); }
+}
+
+.stage-train {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 3px solid var(--gold);
+    color: var(--c5);
+    font-size: 3rem;
+    box-shadow: 0 0 36px var(--blue-glow), 0 0 22px var(--gold-glow);
+    margin-bottom: 1rem;
+    animation: trainBob 2.6s ease-in-out infinite;
+}
+
+@keyframes trainBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+}
+
+.stage-route {
+    position: relative;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+
+.stage-meta {
+    position: relative;
+    margin-top: 0.4rem;
+    color: var(--ink-dim);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.stage-track {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+}
+
+.stage-track span {
+    width: 34px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--gold);
+    opacity: 0.35;
+    animation: trackFlow 1.4s linear infinite;
+}
+.stage-track span:nth-child(2) { animation-delay: 0.2s; }
+.stage-track span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes trackFlow {
+    0%   { opacity: 0.15; transform: scaleX(0.7); }
+    50%  { opacity: 1;    transform: scaleX(1); }
+    100% { opacity: 0.15; transform: scaleX(0.7); }
+}
+
+/* ---------- Floating glass class cards ---------- */
+.class-card {
+    position: absolute;
+    z-index: 2;
+    width: 208px;
+    padding: 1.05rem 1.1rem 1.15rem;
+    border-radius: 14px;
+    cursor: pointer;
+    color: var(--ink);
+    /* Glass: deep-navy translucent panel, gold hairline edge */
+    background: rgba(10, 10, 46, 0.72);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-line);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(30, 64, 175, 0.18);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+    animation: floatCard 5s ease-in-out infinite;
+}
+
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-9px); }
+}
+
+.card-economy { left: 0.4rem;  top: 0.6rem; animation-delay: 0s; }
+.card-business { right: 0.4rem; top: 0.6rem; animation-delay: 0.9s; }
+.card-first { right: 0.4rem; bottom: 0.4rem; animation-delay: 1.7s; }
+
+.class-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), 0 0 26px var(--gold-glow);
+    animation-play-state: paused; /* hold still while the user aims at it */
+}
+
+.class-card:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* Perforated ticket edge on the floating cards */
+.class-card::after {
+    content: "";
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 2.55rem;
+    border-top: 2px dashed rgba(245, 166, 35, 0.45);
+}
+
+.class-card .card-perk {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 1px solid var(--blue);
+    color: var(--c5);
+    font-size: 1.05rem;
+    margin-bottom: 0.6rem;
+    box-shadow: 0 0 16px var(--blue-glow);
+}
+
+.class-card h3 {
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+}
+
+.class-card .card-rows {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.45rem;
+}
+
+.class-card .card-desc {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ink-dim);
+    margin-bottom: 0.7rem;
+    min-height: 2.4rem;
+}
+
+.class-card .card-price {
+    font-size: 0.82rem;
+    color: var(--ink-dim);
+    margin-bottom: 0.55rem;
+}
+
+.class-card .card-price strong {
+    color: var(--gold);
+    font-size: 1rem;
+    font-family: var(--mono);
+}
+
+.class-card .card-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.class-card .card-select i { transition: transform 0.25s ease; }
+.class-card:hover .card-select i { transform: translateX(4px); }
+
+/* Selected card: gold frame + glow + "Selected" state */
+.class-card.selected {
+    border: 2px solid var(--gold);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), 0 0 34px var(--gold-glow);
+    animation-play-state: paused;
+}
+
+.class-card.selected .card-select { color: var(--c1); background: var(--gold); border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0; }
+.class-card.selected .card-select i { display: none; }
+.class-card.selected .card-select::after { content: "Selected"; font-size: 0.8rem; }
+
+/* Dimmed cards when another class is filtered / selected */
+.class-card.dimmed {
+    opacity: 0.32;
+    filter: saturate(0.4);
+    animation-play-state: paused;
+}
+
+/* ---------- Bottom selection bar ---------- */
+.selection-bar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: linear-gradient(90deg, var(--c2) 0%, var(--c1) 55%, var(--c2) 100%);
+    border: 2px solid var(--gold);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 28px rgba(245, 166, 35, 0.22);
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1.5rem;
+}
+
+.sel-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.sel-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.sel-label i { margin-right: 0.3rem; }
+
+.sel-class {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+}
+
+.sel-route,
+.sel-when {
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sel-fare {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.sel-fare-label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    font-weight: 700;
+}
+
+.sel-fare-value {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--gold);
+    text-shadow: 0 0 16px rgba(245, 166, 35, 0.45);
+}
+
+.sel-cta {
+    flex-shrink: 0;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--c1);
+    background: var(--gold);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 0.65rem 1.15rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 0 18px rgba(245, 166, 35, 0.35);
+}
+
+.sel-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px var(--gold-glow);
+}
+
+/* ---------- Section headings ---------- */
+.form-card h2,
+.stats-card h3,
+.recent-bookings h3 {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.form-card h2 {
+    border-left: 4px solid var(--gold);
+    padding-left: 0.7rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+    font-size: 1.35rem;
+}
+
+.form-card h2 i { color: var(--gold); }
+
+.stats-card h3,
+.recent-bookings h3 {
+    border-left: 4px solid var(--gold);
+    padding-left: 0.7rem;
+    text-align: left;
+    font-size: 1.05rem;
+}
+
+.stats-card h3 i,
+.recent-bookings h3 i { color: var(--gold); }
+
+/* ---------- Form Card ---------- */
+.form-card {
+    padding: 1.75rem 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--ink-dim);
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.03em;
+}
+
+.form-group label i {
+    color: var(--gold);
+    margin-right: 0.35rem;
+    width: 1.1em;
+    text-align: center;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius-sm);
+    background: var(--c2);
+    color: var(--ink);
+    font-size: 1rem;
+    font-family: var(--font);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder { color: var(--ink-faint); }
+
+.form-group select option {
+    background: var(--c2);
+    color: var(--ink);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25), 0 0 18px rgba(245, 166, 35, 0.25);
+    background: var(--c1);
+}
+
+.form-group input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+/* ---------- Primary button: gold pill, navy text ---------- */
+.book-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--gold);
+    color: var(--c1);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-family: var(--font);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 0 22px rgba(245, 166, 35, 0.35);
+}
+
+.book-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 32px var(--gold-glow), 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+.book-btn:active { transform: translateY(0); }
+
+.book-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}
+
+/* ---------- Ticket Result: perforated ticket, navy + gold ---------- */
+.ticket-result {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow), 0 0 26px rgba(245, 166, 35, 0.16);
+    margin-bottom: 1.5rem;
+    animation: slideUp 0.45s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.ticket-header {
+    background: linear-gradient(90deg, var(--blue) 0%, var(--c2) 100%);
+    padding: 0.85rem 1.25rem;
+    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    color: var(--gold);
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 0 22px rgba(245, 166, 35, 0.25);
+}
+
+/* Ticket stub body: dashed perforation + punched side notches */
+.ticket-card {
+    position: relative;
+    padding: 1.5rem;
+    border-bottom: 2px dashed rgba(245, 166, 35, 0.55);
+}
+
+/* Punched-out circles on the ticket's side edges, at the perforation line */
+.ticket-card::before,
+.ticket-card::after {
+    content: "";
+    position: absolute;
+    bottom: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--panel-line);
+    z-index: 2;
+}
+.ticket-card::before { left: -11px; }
+.ticket-card::after  { right: -11px; }
+
+.ticket-card:last-child { border-bottom: none; }
+
+/* Ticket stub: booking reference block */
+.ticket-id {
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    color: var(--c5);
+    margin-bottom: 1rem;
+    text-align: center;
+    padding: 0.6rem 0.5rem;
+    background: var(--gold-soft);
+    border: 1px dashed var(--gold);
+    border-radius: var(--radius-sm);
+}
+
+.ticket-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed rgba(245, 166, 35, 0.22);
+}
+.detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.label {
+    font-weight: 700;
+    color: var(--ink-dim);
+    min-width: 90px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.value {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* Fare stub: white pill price block, like the tear-off stub of a ticket */
+.detail-row .value.seat-number,
+.seat-number {
+    font-family: var(--mono);
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c1);
+    background: var(--c5);
+    padding: 3px 12px;
+    border-radius: 999px;
+}
+
+.seat-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.seat-badge.economy {
+    background: var(--blue-tint);
+    color: var(--c5);
+    border: 1px solid var(--blue);
+}
+
+.seat-badge.business {
+    background: var(--gold);
+    color: var(--c1);
+    border: 1px solid var(--gold);
+}
+
+.seat-badge.first {
+    background: var(--c5);
+    color: var(--c1);
+    border: 1px solid var(--gold);
+}
+
+/* ---------- Stats Card ---------- */
+.stats-card {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.stats-card h3 {
+    color: var(--ink);
+    margin-bottom: 1rem;
+    text-align: left;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    text-align: center;
+}
+
+.stat-item {
+    padding: 1rem 0.5rem;
+    background: var(--panel-2);
+    border: 1px solid var(--panel-line-soft);
+    border-top: 3px solid var(--blue);
+    border-radius: var(--radius-sm);
+}
+
+.stat-item:nth-child(3) { border-top-color: var(--gold); }
+
+.stat-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+}
+
+.stat-value {
+    display: block;
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    font-weight: bold;
+    color: var(--gold);
+    text-shadow: 0 0 16px rgba(245, 166, 35, 0.45);
+}
+
+/* ---------- Recent Bookings ---------- */
+.recent-bookings {
+    padding: 1.5rem;
+}
+
+.recent-bookings h3 {
+    color: var(--ink);
+    margin-bottom: 1rem;
+}
+
+.bookings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.booking-item {
+    background: var(--panel-2);
+    padding: 0.8rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--panel-line-soft);
+    border-left: 4px solid var(--gold);
+    font-size: 0.9rem;
+    color: var(--ink-dim);
+}
+
+.booking-item strong { color: var(--ink); font-family: var(--mono); }
+
+.no-bookings {
+    text-align: center;
+    color: var(--ink-faint);
+    padding: 1rem;
+}
+
+.hidden { display: none; }
+
+/* ---------- Palette footer: the 5-colour swatch strip ---------- */
+.palette-footer {
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem 1.4rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.palette-label {
+    color: var(--ink-dim);
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+}
+
+.palette-swatches {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.swatch i {
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--sw);
+    border: 1px solid var(--panel-line);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.swatch span {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    color: var(--ink-dim);
+}
+
+.palette-note {
+    margin-top: 0.9rem;
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+}
+
+/* ---------- Print Button: gold pill ---------- */
+.print-btn-container {
+    padding: 1rem;
+    text-align: center;
+    border-top: 1px dashed rgba(245, 166, 35, 0.55);
+    margin-top: 0.5rem;
+}
+
+.print-btn {
+    background: var(--gold);
+    color: var(--c1);
+    border: 1px solid var(--gold);
+    padding: 10px 26px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: var(--font);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.print-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 20px var(--gold-glow);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+    .stage {
+        min-height: 0;
+        flex-direction: column;
+        gap: 0.9rem;
+        padding-top: 0.4rem;
+    }
+
+    .class-card {
+        position: static;
+        width: 100%;
+        max-width: 420px;
+        animation: none;
+    }
+
+    .giant-word { top: 30%; }
+
+    .stage-visual { padding-top: 0.5rem; }
+    .stage-ring { width: 190px; height: 190px; }
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .logo h1 { font-size: 1.6rem; }
+
+    .train-icon { font-size: 1.6rem; width: 2.8rem; height: 2.8rem; }
+
+    .form-card { padding: 1.25rem; }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .label { min-width: auto; }
+
+    .ticket-header { flex-direction: column; gap: 0.2rem; }
+
+    .header::before { width: 240px; height: 240px; right: -90px; }
+
+    .selection-bar { gap: 0.6rem; padding: 0.75rem 0.9rem; }
+    .sel-fare { text-align: left; }
+    .sel-cta { width: 100%; justify-content: center; }
+}
+
+/* ---------- Print styles ---------- */
+@media print {
+    .book-btn,
+    .print-btn,
+    .stats-card,
+    .recent-bookings,
+    .form-card,
+    .logout-btn,
+    .header .tagline,
+    .print-btn-container,
+    .palette-footer,
+    .track-bg,
+    .fitting-room,
+    .selection-bar {
+        display: none !important;
+    }
+
+    .ticket-result {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .ticket-card::before,
+    .ticket-card::after {
+        display: none;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+        margin: 0;
+    }
+
+    .container {
+        max-width: 100%;
+        padding: 0;
+    }
+}
+
+/* ---------- About Developer ---------- */
+.about-developer {
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+.about-developer h3 {
+    color: var(--ink);
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-left: 4px solid var(--gold);
+    padding-left: 0.7rem;
+    text-align: left;
+    margin-bottom: 0.9rem;
+}
+
+.about-developer h3 i { color: var(--gold); }
+
+.about-developer-text {
+    color: var(--ink-dim);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.1rem;
+}
+
+.about-developer-links {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.dev-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-line);
+    border-radius: 999px;
+    padding: 0.6rem 1.3rem;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.dev-btn i { font-size: 1rem; }
+
+.dev-btn:hover {
+    background: var(--gold);
+    color: var(--c1);
+    transform: translateY(-2px);
+    box-shadow: 0 0 22px var(--gold-glow), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.dev-btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* ---------- Footer credit line ---------- */
+.built-by {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--panel-line-soft);
+    color: var(--ink-dim);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+}
+
+.built-by a {
+    color: var(--gold);
+    font-weight: 700;
+    text-decoration: none;
+    transition: text-shadow 0.2s ease;
+}
+
+.built-by a:hover {
+    text-decoration: underline;
+    text-shadow: 0 0 14px rgba(245, 166, 35, 0.55);
+}
