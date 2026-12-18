@@ -10,7 +10,8 @@
 - Atomic JSON persistence (temp file + fsync + rename) under a lock.
 - `SECRET_KEY` from environment (random per-process fallback, required
   in production); labelled an educational prototype in UI and README.
-- Added pytest suite and GitHub Actions CI.
+- Added pytest suite; CI workflow prepared (pending GitHub App
+  `workflows` permission to push `.github/workflows/ci.yml`).
 
 ## 1.0.0
 - Initial OOP Flask booking app (Passenger/Journey/Seat/Ticket).

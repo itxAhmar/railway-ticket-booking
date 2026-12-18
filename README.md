@@ -103,5 +103,8 @@ pip install -r requirements.txt pytest
 python -m pytest tests/ -q
 ```
 
-CI (`.github/workflows/ci.yml`) runs the test suite on every push/PR.
+A GitHub Actions workflow (`.github/workflows/ci.yml`, running the
+same pytest command on push/PR) is prepared but could not be pushed
+by the Muse GitHub App, which lacks the `workflows` permission;
+add that file via the GitHub web UI or grant the permission to enable CI.
 See `CHANGELOG.md` for version history.
