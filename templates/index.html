@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <meta name="author" content="Muhammad Ahmar">
     <meta name="description" content="Pakistan Railways ticket booking system — book Economy, Business and First Class tickets online with live fares. A Flask web app by Muhammad Ahmar.">
     <meta property="og:title" content="Pakistan Railways — Ticket Booking System">
@@ -21,7 +22,7 @@
                 <span class="train-icon"><i class="fa-solid fa-train"></i></span>
                 <h1>Pakistan <span class="logo-accent">Railways</span></h1>
             </div>
-            <p class="tagline">Object-Oriented Booking System | Smart &amp; Secure</p>
+            <p class="tagline">Object-Oriented Booking System | Educational prototype — not for real ticket sales</p>
         </div>
 
         <!-- ================= VIRTUAL FITTING ROOM =================
@@ -189,25 +190,25 @@
         </div>
 
         <div class="stats-card glass glass-hover">
-            <h3><i class="fa-solid fa-chart-simple"></i> System Statistics (OOP Powered)</h3>
+            <h3><i class="fa-solid fa-chart-simple"></i> Your Bookings (this browser session)</h3>
             <div class="stats-grid">
                 <div class="stat-item">
-                    <span class="stat-label">Total Tickets:</span>
+                    <span class="stat-label">Your Tickets:</span>
                     <span id="totalTickets" class="stat-value">0</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-label">Total Passengers:</span>
+                    <span class="stat-label">Passengers:</span>
                     <span id="totalPassengers" class="stat-value">0</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-label">Total Revenue:</span>
+                    <span class="stat-label">Your Total:</span>
                     <span id="totalRevenue" class="stat-value">PKR 0</span>
                 </div>
             </div>
         </div>
 
         <div class="recent-bookings glass glass-hover">
-            <h3><i class="fa-solid fa-list"></i> Recent Bookings</h3>
+            <h3><i class="fa-solid fa-list"></i> Your Recent Bookings</h3>
             <div id="recentBookingsList" class="bookings-list">
                 <p class="no-bookings">No bookings yet. Book your first ticket!</p>
             </div>
@@ -377,11 +378,14 @@
         }
 
         async function loadStats() {
-            const response = await fetch('/api/stats');
-            const stats = await response.json();
-            document.getElementById('totalTickets').textContent = stats.total_tickets;
-            document.getElementById('totalPassengers').textContent = stats.total_passengers;
-            document.getElementById('totalRevenue').textContent = `PKR ${stats.total_revenue}`;
+            // Global stats are admin-only; show only this session's totals.
+            const response = await fetch('/api/bookings');
+            const bookings = await response.json();
+            document.getElementById('totalTickets').textContent = bookings.length;
+            document.getElementById('totalPassengers').textContent =
+                new Set(bookings.map(b => b.passenger_name)).size;
+            document.getElementById('totalRevenue').textContent =
+                `PKR ${bookings.reduce((sum, b) => sum + b.price, 0)}`;
         }
 
         async function loadRecentBookings() {
@@ -395,11 +399,12 @@
             }
 
             const recent = bookings.slice(-5).reverse();
+            const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             container.innerHTML = recent.map(booking => `
                 <div class="booking-item">
-                    <strong>${booking.ticket_id}</strong> - ${booking.passenger_name}<br>
-                    ${booking.from_station} → ${booking.to_station} | ${booking.travel_date}<br>
-                    Seat: ${booking.seat_number} (${booking.seat_type}) | PKR ${booking.price}
+                    <strong>${esc(booking.ticket_id)}</strong> - ${esc(booking.passenger_name)}<br>
+                    ${esc(booking.from_station)} → ${esc(booking.to_station)} | ${esc(booking.travel_date)}<br>
+                    Seat: ${esc(booking.seat_number)} (${esc(booking.seat_type)}) | PKR ${esc(booking.price)}
                 </div>
             `).join('');
         }
@@ -604,7 +609,7 @@
             try {
                 const response = await fetch('/api/book', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
                     body: JSON.stringify({
                         passenger_name: passengerName,
                         age: age,

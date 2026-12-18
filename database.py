@@ -1,56 +1,52 @@
 import json
 import os
-from typing import List, Dict
-from models import BookingSystem, Ticket, Passenger
+import tempfile
+import threading
+from models import BookingSystem
 
 
 class JSONDatabase:
-    """Database handler with OOP - Singleton Pattern"""
+    """JSON persistence with atomic replacement.
 
-    _instance = None
+    Writes go to a temp file in the same directory, are flushed/fsynced,
+    then os.replace()d over the target, so a crash mid-write cannot leave
+    a truncated bookings file. A lock serialises writers in this process.
+    For multi-process/production use, migrate to SQLite/PostgreSQL.
+    """
 
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
+    def __init__(self, filename=None):
+        self._filename = filename or os.environ.get("BOOKINGS_FILE", "bookings.json")
+        self._lock = threading.Lock()
+        self._booking_system = None
 
-    def __init__(self):
-        if not hasattr(self, '_initialized'):
-            self._filename = 'bookings.json'
-            self._initialized = True
-            self._booking_system = None
+    @property
+    def lock(self):
+        return self._lock
 
     def save_booking_system(self, booking_system: BookingSystem):
-        """Save entire booking system to JSON"""
+        data = booking_system.to_dict()
+        directory = os.path.dirname(os.path.abspath(self._filename))
+        os.makedirs(directory, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=directory, suffix=".tmp")
         try:
-            data = booking_system.to_dict()
-            with open(self._filename, 'w', encoding='utf-8') as f:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
-            print(f"[OK] Data saved to {self._filename}")
-            return True
-        except Exception as e:
-            print(f"[ERROR] Error saving data: {e}")
-            return False
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self._filename)
+        except Exception:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            raise
+        return True
 
     def load_booking_system(self) -> BookingSystem:
-        """Load booking system from JSON"""
         if os.path.exists(self._filename):
-            try:
-                with open(self._filename, 'r', encoding='utf-8') as f:
-                    data = json.load(f)
-
-                booking_system = BookingSystem.from_dict(data)
-                print(f"[OK] Loaded {len(booking_system.get_all_tickets())} tickets from {self._filename}")
-                return booking_system
-            except Exception as e:
-                print(f"[ERROR] Error loading data: {e}")
-                return BookingSystem()
-        else:
-            print(f"No existing data file found. Starting fresh.")
-            return BookingSystem()
+            with open(self._filename, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return BookingSystem.from_dict(data)
+        return BookingSystem()
 
     def clear_database(self):
-        """Clear all data"""
         if os.path.exists(self._filename):
             os.remove(self._filename)
-            print(f"Database cleared: {self._filename}")

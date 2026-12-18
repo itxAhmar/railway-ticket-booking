@@ -162,7 +162,8 @@ class Ticket:
     """Ticket Class - Main Entity"""
 
     def __init__(self, ticket_id: str, passenger: Passenger, journey: Journey, seat: Seat,
-                 price: float = None, booking_time: str = None, is_cancelled: bool = False):
+                 price: float = None, booking_time: str = None, is_cancelled: bool = False,
+                 owner_id: str = None):
         self._ticket_id = ticket_id
         self._passenger = passenger
         self._journey = journey
@@ -170,6 +171,7 @@ class Ticket:
         self._booking_time = datetime.fromisoformat(booking_time) if booking_time else datetime.now()
         self._price = price if price else journey.get_fare(seat.get_seat_type())
         self._is_cancelled = is_cancelled
+        self._owner_id = owner_id
 
     @property
     def ticket_id(self):
@@ -188,6 +190,14 @@ class Ticket:
         return self._seat
 
     @property
+    def owner_id(self):
+        return self._owner_id
+
+    @property
+    def is_cancelled(self):
+        return self._is_cancelled
+
+    @property
     def price(self):
         return self._price
 
@@ -203,7 +213,8 @@ class Ticket:
             'seat': self._seat.to_dict(),
             'price': self._price,
             'booking_time': self._booking_time.isoformat(),
-            'is_cancelled': self._is_cancelled
+            'is_cancelled': self._is_cancelled,
+            'owner_id': self._owner_id
         }
 
     @classmethod
@@ -218,7 +229,8 @@ class Ticket:
             seat,
             data['price'],
             data['booking_time'],
-            data.get('is_cancelled', False)
+            data.get('is_cancelled', False),
+            data.get('owner_id')
         )
 
     def display_ticket(self) -> str:
@@ -268,7 +280,7 @@ class SeatGenerator:
                 seat = f"{row}{num:02d}"
                 if seat not in booked_seats:
                     return seat
-        return f"{rows[0]}01"
+        raise ValueError("No seats available for this journey and class")
 
 
 class TicketIDGenerator:
@@ -299,7 +311,15 @@ class BookingSystem:
 
     def book_ticket(self, passenger_name: str, age: int, from_station: str,
                     to_station: str, travel_date: str, departure_time: str,
-                    seat_type: str) -> Ticket:
+                    seat_type: str, owner_id: str = None) -> Ticket:
+        for t in self._tickets.values():
+            j = t.journey.to_dict()
+            if (not t.is_cancelled and owner_id is not None
+                    and t.owner_id == owner_id
+                    and t.passenger.get_name().lower() == passenger_name.lower()
+                    and j['from'] == from_station and j['to'] == to_station
+                    and j['date'] == travel_date and j['time'] == departure_time):
+                raise ValueError("Duplicate booking: this passenger already has a ticket for this journey")
 
         passenger = self._get_or_create_passenger(passenger_name, age)
         journey = Journey(from_station, to_station, travel_date, departure_time)
@@ -308,7 +328,7 @@ class BookingSystem:
         seat = Seat(seat_number, seat_type)
         seat.book()
         ticket_id = TicketIDGenerator.generate_id()
-        ticket = Ticket(ticket_id, passenger, journey, seat)
+        ticket = Ticket(ticket_id, passenger, journey, seat, owner_id=owner_id)
 
         self._tickets[ticket_id] = ticket
         passenger.increment_bookings()
@@ -338,12 +358,21 @@ class BookingSystem:
     def get_ticket(self, ticket_id: str) -> Optional[Ticket]:
         return self._tickets.get(ticket_id)
 
-    def cancel_ticket(self, ticket_id: str) -> bool:
+    def cancel_ticket(self, ticket_id: str, owner_id: str = None) -> bool:
         ticket = self._tickets.get(ticket_id)
-        if ticket:
+        # Ownership is mandatory: legacy tickets without an owner and
+        # tickets belonging to another session can never be cancelled here.
+        if ticket and owner_id is not None and ticket.owner_id == owner_id \
+                and not ticket.is_cancelled:
             ticket.cancel_ticket()
             return True
         return False
+
+    def get_tickets_for_owner(self, owner_id: str) -> List[Ticket]:
+        if owner_id is None:
+            return []
+        return [t for t in self._tickets.values()
+                if t.owner_id == owner_id and not t.is_cancelled]
 
     def get_all_tickets(self) -> List[Ticket]:
         return list(self._tickets.values())

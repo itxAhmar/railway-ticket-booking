@@ -1,9 +1,13 @@
 # Railway Ticket Booking System — Pakistan Railways
 
+> **Educational prototype.** There are no user accounts yet: bookings are
+> scoped to the browser session that created them, and global statistics
+> require an admin token. Do not use this for real ticket sales or real
+> passenger data until authenticated accounts are implemented.
+
 A Flask web app for booking Pakistan Railways tickets, built with an
 object-oriented design (classes for Passenger, Journey, Seat, Ticket and
-BookingSystem) and a JSON file database. No login required — open the page
-and book a ticket.
+BookingSystem) and a JSON file database.
 
 ## Features
 
@@ -13,8 +17,8 @@ and book a ticket.
 - Automatic seat allocation (Economy rows A–E, Business rows F–H,
   First rows I–J)
 - Confirmed-ticket view with a printable ticket (Print button)
-- Live system statistics: total tickets, total passengers, total revenue
-- Recent bookings list
+- Your session's bookings and totals (other visitors' bookings are never shown)
+- Admin-only global statistics via `ADMIN_TOKEN`
 - Cancel a ticket via `DELETE /api/cancel/<ticket_id>`
 - Virtual Fitting Room hero: a central stage with the train/journey
   visual, floating glass ticket/class cards around it, category pills
@@ -55,7 +59,9 @@ The app starts with an empty bookings list. Bookings are saved to
 
 | Variable      | Default                | Purpose                              |
 | ------------- | ---------------------- | ------------------------------------ |
-| `SECRET_KEY`  | `dev-only-change-me`   | Flask secret key (set a strong one)  |
+| `SECRET_KEY`  | random per process     | Flask secret key — **required** when `FLASK_ENV=production` |
+| `ADMIN_TOKEN` | unset (stats disabled) | Token for `GET /api/stats` via `X-Admin-Token` header |
+| `BOOKINGS_FILE` | `bookings.json`      | Path of the JSON data file (written atomically) |
 | `FLASK_DEBUG` | off                    | Set to `1` to enable Flask debug mode|
 
 ## API Endpoints
@@ -64,9 +70,9 @@ The app starts with an empty bookings list. Bookings are saved to
 | ------ | ------------------------- | ------------------------------ |
 | GET    | `/`                       | Booking page                   |
 | POST   | `/api/book`               | Book a ticket (JSON body)      |
-| GET    | `/api/bookings`           | List all bookings              |
-| GET    | `/api/stats`              | System stats (tickets, passengers, revenue) |
-| DELETE | `/api/cancel/<ticket_id>` | Cancel a ticket                |
+| GET    | `/api/bookings`           | List **your session's** bookings only |
+| GET    | `/api/stats`              | Global stats — admin token required |
+| DELETE | `/api/cancel/<ticket_id>` | Cancel **your own** ticket (CSRF header required) |
 
 ## Project Structure
 
@@ -79,3 +85,23 @@ templates/index.html    # Booking page
 static/style.css        # "Navy blue + gold" theme (5-colour palette) + Virtual Fitting Room
 static/vendor/          # Self-hosted Font Awesome
 ```
+
+## Security notes & tests
+
+- Bookings belong to the creating browser session; listing/cancelling
+  another session's ticket is impossible (same 404 as a missing ticket).
+- `POST /api/book` and `DELETE /api/cancel/...` require the `X-CSRF-Token`
+  header issued on the booking page, and booking is rate-limited.
+- Server-side validation: supported stations, distinct source/destination,
+  non-past date, valid departure time, seat class, age 1–120, and
+  duplicate-booking rejection.
+- JSON writes are atomic (temp file + fsync + rename) under a lock.
+  For multi-process production use, migrate to SQLite/PostgreSQL.
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest tests/ -q
+```
+
+CI (`.github/workflows/ci.yml`) runs the test suite on every push/PR.
+See `CHANGELOG.md` for version history.
